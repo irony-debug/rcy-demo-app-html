@@ -1,0 +1,40 @@
+name: Build and publish Windows demo
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build portable Windows executable
+        run: npm run dist
+
+      - name: Publish executable as a GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: demo-${{ github.run_number }}
+          name: RCY Manager demo build ${{ github.run_number }}
+          body: |
+            Automatically built Windows portable version of RCY Manager.
+            Download RCY-Manager.exe below.
+          files: dist/RCY-Manager.exe
+          fail_on_unmatched_files: true
+          prerelease: true
